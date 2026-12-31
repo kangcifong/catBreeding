@@ -15,7 +15,7 @@ import { theme } from '../../theme/theme';
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { db, today, catsById } = useCattery();
+  const { db, today, catsById, openOnboarding } = useCattery();
 
   const jur = JURISDICTIONS[db.settings.jurisdiction];
   const compliance = useMemo(
@@ -70,6 +70,24 @@ export default function DashboardScreen() {
             </Text>
             <Ionicons name="chevron-forward" size={14} color={theme.colors.primary} />
           </Pressable>
+        </View>
+
+        <View style={styles.guideBanner}>
+          <View style={styles.guideBannerText}>
+            <Text style={styles.guideBannerTitle}>📖 新手教學・功能導覽</Text>
+            <Text style={styles.guideBannerSub}>不知道怎麼玩？先看 5 步快速介紹</Text>
+          </View>
+          <View style={styles.guideBannerActions}>
+            <Pressable style={styles.guidePillPrimary} onPress={openOnboarding}>
+              <Text style={styles.guidePillPrimaryText}>5 步導覽</Text>
+            </Pressable>
+            <Pressable
+              style={styles.guidePillSecondary}
+              onPress={() => router.push('/guide')}
+            >
+              <Text style={styles.guidePillSecondaryText}>完整手冊</Text>
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.kpiGrid}>
@@ -274,6 +292,59 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: theme.colors.primary,
+  },
+  guideBanner: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: '#EBD3CA',
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    marginBottom: theme.spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    ...theme.shadow.card,
+  },
+  guideBannerText: {
+    flex: 1,
+  },
+  guideBannerTitle: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: theme.colors.ink,
+  },
+  guideBannerSub: {
+    fontSize: 11.5,
+    color: theme.colors.inkSecondary,
+    marginTop: 2,
+  },
+  guideBannerActions: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  guidePillPrimary: {
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  guidePillPrimaryText: {
+    color: '#FFFFFF',
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  guidePillSecondary: {
+    backgroundColor: theme.colors.primaryTint,
+    borderRadius: theme.radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  guidePillSecondaryText: {
+    color: theme.colors.primary,
+    fontSize: 11.5,
+    fontWeight: '700',
   },
   kpiGrid: {
     flexDirection: 'row',

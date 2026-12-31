@@ -138,6 +138,9 @@ export default function SimulatorScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.presetHint}>
+          💡 點下方範例配對可快速比較 FNI 溶血、近親、X 性聯橘色與低風險異血
+        </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.presetRow}>
           {presets.map((p) => (
             <Pressable
@@ -407,6 +410,12 @@ export default function SimulatorScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.background },
   content: { padding: theme.spacing.lg, paddingBottom: 36 },
+  presetHint: {
+    fontSize: 12,
+    color: theme.colors.inkSecondary,
+    marginBottom: 8,
+    paddingHorizontal: 2,
+  },
   presetRow: { gap: 8, marginBottom: 12 },
   presetChip: {
     backgroundColor: theme.colors.card,

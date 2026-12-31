@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createSeedDatabase } from '../data/seed';
 import { getTodayIso } from '../engines/calendar';
 import { calculateRetentionLockDate, isRecordLocked } from '../engines/compliance';
@@ -19,11 +20,16 @@ import type {
 } from '../types/models';
 import { createId } from '../utils/id';
 
+const ONBOARDING_SEEN_KEY = 'felisbreed.onboarding.v1.seen';
+
 interface CatteryContextValue {
   db: AppDatabase;
   loading: boolean;
   today: string;
   catsById: Record<string, Cat>;
+  showOnboarding: boolean;
+  openOnboarding: () => void;
+  dismissOnboarding: () => void;
   upsertCat: (cat: Cat) => void;
   deleteCat: (catId: string) => { ok: boolean; error?: string };
   addHealthTest: (catId: string, record: Omit<HealthTestRecord, 'id'>) => void;
@@ -73,19 +79,35 @@ const CatteryContext = createContext<CatteryContextValue | null>(null);
 export function CatteryProvider({ children }: { children: React.ReactNode }) {
   const [db, setDb] = useState<AppDatabase>(() => createSeedDatabase());
   const [loading, setLoading] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const today = useMemo(() => getTodayIso(), []);
 
   useEffect(() => {
     let mounted = true;
-    loadDatabase().then((loaded) => {
+    Promise.all([
+      loadDatabase(),
+      AsyncStorage.getItem(ONBOARDING_SEEN_KEY).catch(() => null),
+    ]).then(([loaded, seen]) => {
       if (mounted) {
         setDb(loaded);
+        setShowOnboarding(seen !== 'true');
         setLoading(false);
       }
     });
     return () => {
       mounted = false;
     };
+  }, []);
+
+  const openOnboarding = useCallback(() => {
+    setShowOnboarding(true);
+  }, []);
+
+  const dismissOnboarding = useCallback(() => {
+    setShowOnboarding(false);
+    AsyncStorage.setItem(ONBOARDING_SEEN_KEY, 'true').catch((err) =>
+      console.warn('Failed to persist onboarding flag:', err)
+    );
   }, []);
 
   const persist = useCallback((updater: (prev: AppDatabase) => AppDatabase) => {
@@ -470,6 +492,9 @@ export function CatteryProvider({ children }: { children: React.ReactNode }) {
       loading,
       today,
       catsById,
+      showOnboarding,
+      openOnboarding,
+      dismissOnboarding,
       upsertCat,
       deleteCat,
       addHealthTest,
@@ -495,6 +520,9 @@ export function CatteryProvider({ children }: { children: React.ReactNode }) {
       loading,
       today,
       catsById,
+      showOnboarding,
+      openOnboarding,
+      dismissOnboarding,
       upsertCat,
       deleteCat,
       addHealthTest,
